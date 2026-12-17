@@ -1,0 +1,531 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Implementation Plan · Jules Pommier</title><meta name="description" content="My research notes, development log and curriculum vitae in game experimental economics."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>@font-face{font-family:Manrope-8926e1fe23234377;src:url("/_astro/fonts/7813c0df257c6c2a.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:500 800;font-style:normal;}@font-face{font-family:Manrope-8926e1fe23234377;src:url("/_astro/fonts/542094a31e9ddf9a.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500 800;font-style:normal;}@font-face{font-family:"Manrope-8926e1fe23234377 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500 800;font-style:normal;size-adjust:147.2631%;ascent-override:72.3875%;descent-override:20.3717%;line-gap-override:0%;}@font-face{font-family:"Manrope-8926e1fe23234377 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500 800;font-style:normal;size-adjust:147.2631%;ascent-override:72.3875%;descent-override:20.3717%;line-gap-override:0%;}:root{--font-manrope:Manrope-8926e1fe23234377,"Manrope-8926e1fe23234377 fallback: Arial",system-ui,sans-serif;}</style><link rel="preload" href="/_astro/fonts/7813c0df257c6c2a.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/fonts/542094a31e9ddf9a.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/34c9ca403acde68e.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:300;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/918aa4f69dc726f4.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:300;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/23ceb34721fd8e6e.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:400;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/6847247b9e049592.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/7b74d385b05b30f5.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:500;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/54ba0d09376e3fc4.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/97a1c47f4f9a8d25.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:600;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/455586e315b770de.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:600;font-style:italic;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/3f88bd67d2340c6f.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:300;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/1d2294b6ca56e7c4.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:300;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/b1f142ec0ae0f208.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:400;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/ccd18ffff874304b.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/67a32215ab995ebe.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:500;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/7a4431a10d3b0e77.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/2a3b4c3f8bbe0b77.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:600;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c";src:url("/_astro/fonts/8ec5f2d0104517b6.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:600;font-style:normal;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:300;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:300;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:italic;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:300;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:300;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}@font-face{font-family:"IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:96.2462%;ascent-override:106.4978%;descent-override:28.5726%;line-gap-override:0%;}:root{--font-plex-serif:"IBM Plex Serif-b011d55b7a184b8c","IBM Plex Serif-b011d55b7a184b8c fallback: Times New Roman",Georgia,serif;}</style><link rel="preload" href="/_astro/fonts/b1f142ec0ae0f208.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/fonts/ccd18ffff874304b.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"IBM Plex Mono-27fa70ce722864d5";src:url("/_astro/fonts/dd751ad3af2de21c.woff2") format("woff2");font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;font-weight:400;font-style:normal;}@font-face{font-family:"IBM Plex Mono-27fa70ce722864d5";src:url("/_astro/fonts/c7badacef09f3c2d.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:"IBM Plex Mono-27fa70ce722864d5 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:102.5167%;descent-override:27.5045%;}@font-face{font-family:"IBM Plex Mono-27fa70ce722864d5 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:102.5167%;descent-override:27.5045%;}:root{--font-plex-mono:"IBM Plex Mono-27fa70ce722864d5","IBM Plex Mono-27fa70ce722864d5 fallback: Courier New",ui-monospace,monospace;}</style><script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script><link rel="stylesheet" href="/_astro/Base.Bog6uWdQ.css"></head><body><header class="site-header" id="site-header"><div class="frame"><div class="site-header-inner"><a class="site-brand" href="/"><span class="site-title">Jules Pommier</span></a><nav class="site-nav" aria-label="Main"><a href="/research/">Research Vault</a><a href="/development/" aria-current="page">Development Log</a><a href="/about/">Curriculum Vitae</a></nav><button class="header-button" type="button" id="search-open" aria-label="Search notes" title="Search notes (/)" aria-haspopup="dialog" aria-controls="search-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4.2-4.2"></path></svg></button><noscript><style>#search-open { display: none; }</style></noscript><dialog class="search-dialog" id="search-dialog" aria-label="Search notes" data-index="/search.json"><div class="search-form" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4.2-4.2"></path></svg><input class="search-input" id="search-input" type="text" placeholder="Note name, title or folder, #tag to filter" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" aria-label="Search notes"><button class="search-close" type="button" aria-label="Close search">Esc</button></div><div class="search-body"><div class="search-tags" id="search-tags" hidden></div><ul class="search-results" id="search-results" role="listbox" aria-label="Notes found"></ul></div><p class="search-status" id="search-status" aria-live="polite"></p></dialog><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.DtJGGhoD.js"></script></div></div></header><script>
+      // The header takes a second row when the tabs no longer fit beside the name, so the sticky
+      // sidebar and anchor offsets read its real height.
+      {
+        const header = document.getElementById("site-header");
+        const set = () => document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`);
+        set();
+        new ResizeObserver(set).observe(header);
+      }
+    </script><main class="frame"><div class="split split--sticky-left" data-split="development" style="--split-left: 17rem"><div class="split-left"><nav class="sidebar" aria-label="Development Log notes"><details class="browse" open data-browse><summary>Browse Development Log</summary><ul class="tree"><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/">equilibrium</a><span class="count">22</span></summary><ul><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/up-to-version-7/">Up to version 7</a><span class="count">18</span></summary><ul><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/up-to-version-7/economy-deck/">economy deck</a><span class="count">4</span></summary><ul><li><a href="/development/equilibrium/up-to-version-7/economy-deck/economy-decklist-v4/">Economy Decklist v4</a></li><li><a href="/development/equilibrium/up-to-version-7/economy-deck/economy-decklist-v5/">Economy Decklist v5</a></li><li><a href="/development/equilibrium/up-to-version-7/economy-deck/economy-decklist-v6/">Economy Decklist v6</a></li><li><a href="/development/equilibrium/up-to-version-7/economy-deck/economy_cards-csv/">economy_cards.csv</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/up-to-version-7/event-deck/">event deck</a><span class="count">2</span></summary><ul><li><a href="/development/equilibrium/up-to-version-7/event-deck/event-decklist/">Event Decklist</a></li><li><a href="/development/equilibrium/up-to-version-7/event-deck/event_cards-csv/">event_cards.csv</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/up-to-version-7/feedback/">feedback</a><span class="count">2</span></summary><ul><li><a href="/development/equilibrium/up-to-version-7/feedback/feedback-from-v5/">Feedback from v5</a></li><li><a href="/development/equilibrium/up-to-version-7/feedback/feedback-from-v7/">Feedback from v7</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/up-to-version-7/rules/">rules</a><span class="count">5</span></summary><ul><li><a href="/development/equilibrium/up-to-version-7/rules/equilibrium-v3/">Equilibrium v3</a></li><li><a href="/development/equilibrium/up-to-version-7/rules/equilibrium-v4/">Equilibrium v4</a></li><li><a href="/development/equilibrium/up-to-version-7/rules/equilibrium-v5/">Equilibrium v5</a></li><li><a href="/development/equilibrium/up-to-version-7/rules/equilibrium-v6/">Equilibrium v6</a></li><li><a href="/development/equilibrium/up-to-version-7/rules/equilibrium-v7/">Equilibrium v7</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/up-to-version-7/setup/">setup</a><span class="count">5</span></summary><ul><li><a href="/development/equilibrium/up-to-version-7/setup/card_distribution_rebalanced-csv/">card_distribution_rebalanced.csv</a></li><li><a href="/development/equilibrium/up-to-version-7/setup/card_distribution-csv/">card_distribution.csv</a></li><li><a href="/development/equilibrium/up-to-version-7/setup/event_sequence-csv/">event_sequence.csv</a></li><li><a href="/development/equilibrium/up-to-version-7/setup/starting_setup/">starting_setup</a></li><li><a href="/development/equilibrium/up-to-version-7/setup/starting_setup_inequality/">starting_setup_inequality</a></li></ul></details></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/version-10/">Version 10</a><span class="count">4</span></summary><ul><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/version-10/economy_cards/">economy_cards</a><span class="count">1</span></summary><ul><li><a href="/development/equilibrium/version-10/economy_cards/economy_cards-csv/">economy_cards.csv</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/version-10/role_cards/">role_cards</a><span class="count">1</span></summary><ul><li><a href="/development/equilibrium/version-10/role_cards/role_cards-csv/">role_cards.csv</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/version-10/round_cards/">round_cards</a><span class="count">1</span></summary><ul><li><a href="/development/equilibrium/version-10/round_cards/round_cards-csv/">round_cards.csv</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/equilibrium/version-10/rules/">rules</a><span class="count">1</span></summary><ul><li><a href="/development/equilibrium/version-10/rules/equilibrium-v10/">Equilibrium v10</a></li></ul></details></li></ul></details></li></ul></details></li><li><details open><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/graph/">Graph</a><span class="count">2</span></summary><ul><li><a href="/development/graph/implementation-plan/" aria-current="page">Implementation Plan</a></li><li><a href="/development/graph/rules/">Rules</a></li></ul></details></li><li><details><summary><span class="chevron" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></span><a href="/development/submarine/">Submarine</a><span class="count">2</span></summary><ul><li><a href="/development/submarine/description/">Description</a></li><li><a href="/development/submarine/parameters-for-difficulty-progression/">Parameters for Difficulty Progression</a></li></ul></details></li><li><a href="/development/camaiore/">camaiore</a></li></ul></details><script>
+            // On small screens the tree starts folded above the note.
+            if (matchMedia("(max-width: 760px)").matches)
+              document.querySelectorAll("[data-browse]").forEach((d) => d.removeAttribute("open"));
+          </script></nav></div><div class="split-handle" role="separator" aria-orientation="vertical" aria-label="Resize columns" tabindex="0"></div><div class="split-right"><div class="pane"><article class="note"><nav class="crumbs" aria-label="Breadcrumb"><a href="/development/">Development Log</a> / <a href="/development/graph/">Graph</a></nav><h1 class="note-title">Implementation Plan</h1><p class="note-updated">Updated 2026-12-02</p><div class="note-meta"><details class="fold" data-fold="outline"><summary>Outline</summary><ul class="toc"><li class="toc-2"><a href="#1-goal-and-scope">1. Goal and scope</a></li><li class="toc-2"><a href="#2-guiding-decisions">2. Guiding decisions</a></li><li class="toc-2"><a href="#3-architecture">3. Architecture</a></li><li class="toc-3"><a href="#proposed-file-layout">Proposed file layout</a></li><li class="toc-2"><a href="#4-rules-engine">4. Rules engine</a></li><li class="toc-3"><a href="#41-state-shape">4.1 State shape</a></li><li class="toc-3"><a href="#42-actions">4.2 Actions</a></li><li class="toc-3"><a href="#43-reducer-contract">4.3 Reducer contract</a></li><li class="toc-3"><a href="#44-rule-mechanics-worth-pinning-down">4.4 Rule mechanics worth pinning down</a></li><li class="toc-3"><a href="#45-ruleset-parameters-and-hooks">4.5 Ruleset: parameters and hooks</a></li><li class="toc-3"><a href="#46-graph-generation">4.6 Graph generation</a></li><li class="toc-2"><a href="#5-scene-d3-and-layout">5. Scene (D3) and layout</a></li><li class="toc-2"><a href="#6-ui-and-controller">6. UI and controller</a></li><li class="toc-2"><a href="#7-persistence-errors-testing">7. Persistence, errors, testing</a></li><li class="toc-2"><a href="#8-rule-decisions">8. Rule decisions</a></li><li class="toc-2"><a href="#9-milestones">9. Milestones</a></li><li class="toc-2"><a href="#10-decisions-needed-before-m0">10. Decisions needed before M0</a></li></ul></details></div><script>
+    // Outline and Properties start folded; whoever opens one finds it open on the next note too.
+    for (const d of document.querySelectorAll("details[data-fold]")) {
+      const key = `fold:${d.dataset.fold}`;
+      try {
+        if (localStorage.getItem(key) === "open") d.open = true;
+      } catch {}
+      d.addEventListener("toggle", () => {
+        try {
+          localStorage.setItem(key, d.open ? "open" : "closed");
+        } catch {}
+      });
+    }
+  </script><div class="prose"><p>Implementation plan for the browser version of <strong>graph</strong>, as described in <a class="wikilink" href="/development/graph/rules/">Rules</a>. This note is a plan only. No code exists yet. It covers the regular game. The variations in the rules shape the architecture (section 4) but are not built now.</p>
+<h2 id="1-goal-and-scope">1. Goal and scope</h2>
+<ul>
+<li>Two players share one device (hot-seat) and play turn by turn in the browser.</li>
+<li>Mobile first: portrait and landscape, touch input, no hover, no install needed. Desktop works through the same pointer code.</li>
+<li>Perfect information game, so no hidden-state screens and no server.</li>
+<li>UI is plain HTML, CSS and JavaScript. The game scene is an SVG graph drawn with D3.js (v7).</li>
+<li>Single matches: one match is one game on one freshly generated graph. No rounds, no cumulative score, no tie-break. Starting player is random.</li>
+<li>Out of scope now: variations, AI opponent, online play, accounts.</li>
+</ul>
+<h2 id="2-guiding-decisions">2. Guiding decisions</h2>
+<ol>
+<li><strong>Rules engine and view are separate.</strong> The engine is pure JavaScript with no DOM and no D3. It can run in Node, so it can be unit-tested and fuzzed without a browser.</li>
+<li><strong>Rules are data plus hooks.</strong> The engine never contains the sentence “if regular rules then”. It calls the active ruleset (section 4). The regular game is one ruleset object.</li>
+<li><strong>State is plain JSON and immutable.</strong> Each action returns a new state plus a list of events. This gives undo, save and resume, replay, and tests for free.</li>
+<li><strong>The engine answers “what is legal”.</strong> The UI never re-implements a rule. It asks <code>legal*</code> queries, highlights the answers, and dispatches actions. The engine re-validates every action.</li>
+<li><strong>D3 draws, it does not decide.</strong> Positions and animations live in the view. Game truth lives in the state.</li>
+<li><strong>No framework and no bundler.</strong> Native ES modules, D3 vendored as a local file (works offline). Tooling is limited to <code>node --test</code>.</li>
+<li><strong>Seeded randomness.</strong> One match seed produces every graph. Same seed gives the same game, which makes bugs reproducible.</li>
+</ol>
+<h2 id="3-architecture">3. Architecture</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>            input (tap / click)</span></span>
+<span class="line"><span>                   |</span></span>
+<span class="line"><span>          ui/controller.js      UI state machine (selection, draft, hints)</span></span>
+<span class="line"><span>             |           ^</span></span>
+<span class="line"><span>   action    |           |  legal* queries, derived scores</span></span>
+<span class="line"><span>             v           |</span></span>
+<span class="line"><span>  store/store.js  -&gt;  core/reducer.js  &lt;-  core/rules/&lt;ruleset&gt;.js</span></span>
+<span class="line"><span>   history, undo        | state, events</span></span>
+<span class="line"><span>   persistence          v</span></span>
+<span class="line"><span>             +-------------------+</span></span>
+<span class="line"><span>             | subscribers       |</span></span>
+<span class="line"><span>             |  view/scene.js    |  D3 board (join, layout, animation)</span></span>
+<span class="line"><span>             |  ui/hud.js        |  scores, phase stepper, buttons, log</span></span>
+<span class="line"><span>             +-------------------+</span></span></code></pre>
+<p>Layers:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Folder</th>
+<th>Knows about</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core</td>
+<td><code>js/core</code></td>
+<td>nothing else</td>
+<td>graph helpers, generator, state, rules, queries, reducer, match</td>
+</tr>
+<tr>
+<td>Store</td>
+<td><code>js/store</code></td>
+<td>core</td>
+<td>holds current state, history stack, subscriptions, autosave</td>
+</tr>
+<tr>
+<td>View</td>
+<td><code>js/view</code></td>
+<td>store (read only), D3</td>
+<td>board rendering, layout, animation of events</td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>js/ui</code></td>
+<td>store, core queries</td>
+<td>HUD, dialogs, menu, controller (input to actions)</td>
+</tr>
+</tbody>
+</table>
+<p>Dependencies point downwards only. Core imports nothing from the other layers. Only <code>view</code> touches D3 (global <code>d3</code> from the vendored file).</p>
+<h3 id="proposed-file-layout">Proposed file layout</h3>
+<p>Code sits in a hidden folder so the website build ignores it (<code>°</code> as last character). Final home is an open question (section 10).</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>(G)* Game Development/Graph/app<span class="cg">°</span>/</span></span>
+<span class="line"><span>  index.html</span></span>
+<span class="line"><span>  package.json            only scripts (test), no runtime dependencies</span></span>
+<span class="line"><span>  css/        base.css  layout.css  board.css  theme.css</span></span>
+<span class="line"><span>  vendor/     d3.min.js</span></span>
+<span class="line"><span>  js/</span></span>
+<span class="line"><span>    main.js               bootstrap</span></span>
+<span class="line"><span>    core/</span></span>
+<span class="line"><span>      rng.js              seeded PRNG</span></span>
+<span class="line"><span>      graph.js            adjacency, degree, connectivity, bridge test, ring succ/pred</span></span>
+<span class="line"><span>      generator.js        random valid graph</span></span>
+<span class="line"><span>      state.js            createState, selectors (scores, victory nodes, owners)</span></span>
+<span class="line"><span>      actions.js          action types and creators</span></span>
+<span class="line"><span>      queries.js          legal placements, spends, link changes, moves, resource plan</span></span>
+<span class="line"><span>      reducer.js          apply(state, action, ruleset) -&gt; { state, events }</span></span>
+<span class="line"><span>      match.js            new match: seed, random starter, graph</span></span>
+<span class="line"><span>      rules/</span></span>
+<span class="line"><span>        regular.js        default ruleset</span></span>
+<span class="line"><span>        index.js          registry, compose(base, overrides)</span></span>
+<span class="line"><span>    store/    store.js  persist.js</span></span>
+<span class="line"><span>    view/     scene.js  layout.js  glyphs.js  animator.js</span></span>
+<span class="line"><span>    ui/       controller.js  hud.js  controls.js  dialogs.js  menu.js  toasts.js</span></span>
+<span class="line"><span>  test/       *.test.js   (node --test)</span></span></code></pre>
+<h2 id="4-rules-engine">4. Rules engine</h2>
+<h3 id="41-state-shape">4.1 State shape</h3>
+<p>All keys are JSON-serialisable. Players are <code>'white'</code> and <code>'grey'</code>. Nodes are numbered <code>0..n-1</code>.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>state = {</span></span>
+<span class="line"><span>  version,                      // schema version for saved games</span></span>
+<span class="line"><span>  rulesetId, params,            // frozen copy of the ruleset parameters used</span></span>
+<span class="line"><span>  match:   { seed, starter },</span></span>
+<span class="line"><span>  graph:   { n, edges: [[a,b], ...] },     // a &lt; b, no duplicates</span></span>
+<span class="line"><span>  tokens:  [ { white: 0, grey: 0 }, ... ], // per node, indexed by node id</span></span>
+<span class="line"><span>  owner:   [ null | 'white' | 'grey', ... ],  // path dependent, so stored</span></span>
+<span class="line"><span>  actors:  [ { id, player, node, caught } ],  // 4 actors</span></span>
+<span class="line"><span>  waste:   { white: 0, grey: 0 },       // the only token pile that is modelled</span></span>
+<span class="line"><span>  turn:    { player, phase, number, moved: [actorIds], pending: ... },</span></span>
+<span class="line"><span>  phase:   'setup' | 'spend' | 'move' | 'resource' | 'over',</span></span>
+<span class="line"><span>  result:  null | { reason, caught, scores },</span></span>
+<span class="line"><span>  log:     [ ... ]              // actions applied, for replay</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>The stash is only a metaphor: tokens are created when placed and simply disappear when spent, returned or recycled. There is no stash counter.</p>
+<p>Derived, never stored: degree, adjacency, captured per player, victory nodes, victory points, whether a link change is possible. They come from <code>state.js</code> selectors, so they cannot go stale.</p>
+<p><code>owner</code> is stored because it depends on history (“any player who captures the node first”).</p>
+<h3 id="42-actions">4.2 Actions</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Phase</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PLACE_ACTOR {node}</code></td>
+<td>setup</td>
+<td>place next actor plus its token (players alternate, 4 placements)</td>
+</tr>
+<tr>
+<td><code>REBUILD_GRAPH</code></td>
+<td>setup</td>
+<td>draw a new graph from the next seed and restart setup (fallback when no legal placement is left)</td>
+</tr>
+<tr>
+<td><code>LINK_CHANGE {spendFrom, actor, detach, attach}</code></td>
+<td>spend</td>
+<td>pay 1 token from <code>spendFrom</code>, then move the link end (see 4.4). Atomic.</td>
+</tr>
+<tr>
+<td><code>SKIP_LINK</code></td>
+<td>spend</td>
+<td>go to movement without a link change</td>
+</tr>
+<tr>
+<td><code>MOVE_ACTOR {actor, to}</code></td>
+<td>move</td>
+<td>one step along one link, once per actor per turn. Stepping onto an opponent actor is a catch, legal only when the mover is strictly ahead in victory points. The match ends at once and the rest of the turn is skipped</td>
+</tr>
+<tr>
+<td><code>END_MOVE</code></td>
+<td>move</td>
+<td>finish movement (also automatic when nothing more can move)</td>
+</tr>
+<tr>
+<td><code>PLACE_RESOURCE {node}</code></td>
+<td>resource</td>
+<td>only needed when the ruleset lets the player choose</td>
+</tr>
+</tbody>
+</table>
+<p>Forced steps are applied by the reducer itself and reported as events, not as player actions:</p>
+<ul>
+<li>Recycling waste at the start of the turn (the player then skips linking).</li>
+<li>Resource placement on actor nodes in the regular game.</li>
+<li>Turn hand-over.</li>
+</ul>
+<p>The rules list phases 1 and 2 separately. The engine treats “pay a token and change a link” as one atomic action. A paid token can then never be stranded without a legal link change, and undo stays trivial. The UI still shows Spending and Linking as separate steps in the phase stepper.</p>
+<h3 id="43-reducer-contract">4.3 Reducer contract</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>apply(state, action, ruleset) -&gt; { state, events }   // throws or returns an error for illegal actions</span></span></code></pre>
+<p>Pipeline per action: validate against <code>legal*</code> queries, copy the state, apply effects in the rule order, recompute ownership, check game end, advance phase, emit events.</p>
+<p>Events drive animation and the log. Examples: <code>ACTOR_PLACED</code>, <code>TOKEN_PLACED</code>, <code>TOKEN_WASTED</code>, <code>TOKEN_RECYCLED</code>, <code>TOKEN_SPENT</code>, <code>LINK_REMOVED</code>, <code>LINK_ADDED</code>, <code>TOKENS_RETURNED</code> (opponent tokens removed), <code>TOKENS_EXCESS</code>, <code>NODE_CAPTURED</code>, <code>NODE_LOST</code>, <code>ACTOR_MOVED</code>, <code>ACTOR_CAUGHT</code>, <code>PHASE_CHANGED</code>, <code>TURN_CHANGED</code>, <code>GAME_OVER</code>.</p>
+<h3 id="44-rule-mechanics-worth-pinning-down">4.4 Rule mechanics worth pinning down</h3>
+<p>Link change, as I read the rules:</p>
+<ul>
+<li>Origin node <code>A</code> is an actor node. Pick one of its links <code>(A,B)</code> to detach. The <code>B</code> end stays and gets a new link to <code>S</code>, where <code>S</code> is the ring successor or predecessor of <code>B</code> (index +1 or -1, wrapping from the maximum index to 0).</li>
+<li>Result: remove <code>(A,B)</code>, add <code>(B,S)</code>. So <code>A</code> loses one degree, <code>B</code> keeps its degree, <code>S</code> gains one. The new link always joins two ring neighbours, which is what makes victory nodes possible.</li>
+<li>Illegal if: <code>(A,B)</code> is itself a ring neighbour link, the resulting graph is disconnected (this also rules out detaching the only link of a degree 1 node), or <code>(B,S)</code> already exists.</li>
+<li>Opponent tokens on <code>B</code> and <code>S</code> are removed from the board.</li>
+<li><code>A</code> is the node that loses degree. If the mover holds more tokens on <code>A</code> than its new degree, the excess goes to the mover’s waste pile. Excess opponent tokens on <code>A</code> are removed from the board (not wasted).</li>
+<li>Ownership is recomputed for <code>A</code>, <code>B</code>, <code>S</code>. Typical effect: the opponent loses ownership on <code>B</code> or <code>S</code> because their tokens were removed. The mover keeps a captured <code>A</code> but loses the excess token (a point, if <code>A</code> is a victory node).</li>
+<li>Consequence: links between ring neighbours can never be detached, so once created they stay for the rest of the match.</li>
+</ul>
+<p>Capture, ownership, waste:</p>
+<ul>
+<li>A player captures a node when own tokens on it equal its degree. Per player the cap is the degree.</li>
+<li>First player to capture becomes owner. If the owner later drops below the degree (opponent link change removed tokens, or an own link change raised the degree), ownership is cleared. If the other player is then at full capture, they become owner.</li>
+<li>Placing a token on a node the opponent owns, or where the player is already at degree, sends the token to the waste pile.</li>
+<li>Waste forces the next turn: discard one waste token (automatic, one per turn), no link change that turn.</li>
+<li><strong>Design principle: waste is only ever added to a player’s own pile, by that player’s own turn, and is avoidable at that moment.</strong> It has exactly two sources: the player’s own excess on <code>A</code> after their own link change, and their own resource phase hitting a full or opponent-owned actor node. An opponent’s action never puts a token on your waste pile. Opponent tokens that exceed the degree of <code>A</code> are removed without waste.</li>
+<li>Why the resource-phase source is avoidable: the movement phase comes before it, and the player sees the whole board when moving. Waste is only unavoidable when every step of an actor is blocked or leads to another wasting node (boxed in by an own actor or full nodes).</li>
+<li>Known narrow case: an opponent link change can remove your tokens from <code>B</code> or <code>S</code>, which hands ownership of that node to the opponent if they are fully captured there too. If your actor stands on it, you waste the next placement unless you step away. The waste stays avoidable (you move first), so the principle holds in this sense.</li>
+</ul>
+<p>Victory points: the owner’s tokens on every victory node (captured plus linked to its successor or predecessor). Opponent tokens co-existing on the node score nothing. Computed by a selector on demand.</p>
+<p>Game end: moving an actor onto an opponent actor catches it. A catch is only a legal move when the mover has strictly more victory points than the opponent at that moment (after a link change of the same turn, if any). It ends the match at once, the catcher wins (so a match can never be drawn), and the rest of the turn (including the resource phase) is skipped. There is no turn cap: nothing forces a catch, players play around evasion.</p>
+<p>Match: a single game. The starter is drawn from the match seed. The catcher wins. Victory points only matter as the condition for a catch, they are not carried over to a next match.</p>
+<p>Setup: players alternate placing four actors with one token each, starting with the drawn starter. Each actor node needs degree at least 2, and a player’s second actor must be adjacent to the first. Two actors never share a node. Nodes with degree 1 (dead ends) are normal parts of the graph, they are just not legal for actors. <code>legalActorPlacements</code> can return an empty list (“not every actor placement is allowed”). The generator pre-checks that a full setup exists, and <code>REBUILD_GRAPH</code> is the fallback if play still dead-ends.</p>
+<h3 id="45-ruleset-parameters-and-hooks">4.5 Ruleset: parameters and hooks</h3>
+<p>This is where the variations are anticipated. The reducer and queries only call these. The regular game fills them with the default implementation. A variation is <code>compose(regular, overrides)</code>.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ruleset = {</span></span>
+<span class="line"><span>  id: 'regular',</span></span>
+<span class="line"><span>  params: {</span></span>
+<span class="line"><span>    minNodes: 9, maxNodes: 15, extraLinks: [0,1,2],</span></span>
+<span class="line"><span>  },</span></span>
+<span class="line"><span>  hooks: {</span></span>
+<span class="line"><span>    captureThreshold(ctx, node)            // default: degree</span></span>
+<span class="line"><span>    isVictoryNode(ctx, node, player)       // default: captured and linked to succ or pred</span></span>
+<span class="line"><span>    nodeScore(ctx, node, player)           // default: player's tokens on the node</span></span>
+<span class="line"><span>    setupPlacements(ctx, player, step)     // default: degree &gt;= 2, 2nd actor adjacent to 1st</span></span>
+<span class="line"><span>    linkOrigins(ctx, player)               // default: the player's actor nodes</span></span>
+<span class="line"><span>    linkCandidates(ctx, origin)            // default: detach non-ring (A,B), attach (B,S), S = succ or pred of B</span></span>
+<span class="line"><span>    moveTargets(ctx, actor)                // default: neighbours, own actor blocks, opponent actor only if canCatch</span></span>
+<span class="line"><span>    canCatch(ctx, catcher, victim)         // default: catcher has strictly more victory points</span></span>
+<span class="line"><span>    resourcePlan(ctx, player)              // default: { mode:'forced', nodes: actor nodes }</span></span>
+<span class="line"><span>    onCatch(ctx, catcher, victim)          // default: game over, rest of the turn skipped</span></span>
+<span class="line"><span>    isGameOver(ctx)                        // default: any catch happened</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>Mapping of the variations in <a class="wikilink" href="/development/graph/rules/">Rules</a> to hooks (to be built later, only the seam now):</p>
+<table>
+<thead>
+<tr>
+<th>Variation</th>
+<th>Hook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Place resources on any node in phase 4</td>
+<td><code>resourcePlan</code> returns <code>{ mode:'choose', count:2, nodes: all }</code></td>
+</tr>
+<tr>
+<td>Link change from any occupied node</td>
+<td><code>linkOrigins</code> returns every node holding the player’s tokens</td>
+</tr>
+<tr>
+<td>End game only when both opponent actors are caught</td>
+<td><code>onCatch</code> marks <code>caught</code>, <code>isGameOver</code> requires both. <code>moveTargets</code> and the turn flow must skip caught actors</td>
+</tr>
+<tr>
+<td>Any occupied node next to a ring neighbour is a victory node</td>
+<td><code>isVictoryNode</code></td>
+</tr>
+<tr>
+<td>Node needs both successor and predecessor as neighbours</td>
+<td><code>isVictoryNode</code></td>
+</tr>
+</tbody>
+</table>
+<p>Design rule: if a future variation cannot be written as a hook override, the seam is wrong and gets fixed in the core, not patched in the UI. Keep <code>caught</code> on actors, <code>nodeScore</code> separate from “full capture”, and ring arithmetic (<code>succ</code>, <code>pred</code>) in one helper from day one. These three are the places where variations touch data.</p>
+<h3 id="46-graph-generation">4.6 Graph generation</h3>
+<ul>
+<li>Choose <code>n</code> in 9..15 and <code>m = n + {0,1,2}</code>.</li>
+<li>Allowed edges: every pair except self-links and ring-consecutive pairs (including <code>n-1</code> with <code>0</code>).</li>
+<li>Random spanning tree by shuffling the allowed edges and adding them with union-find. Then add random allowed edges until <code>m</code> is reached. This is always connected and simple.</li>
+<li>Degree 1 nodes are allowed. Playability check: at least one full legal setup exists, and at least one link change is conceivable. Otherwise redraw.</li>
+<li>Seeded PRNG (e.g. mulberry32), seed derived from the match seed (a rebuilt graph uses the next seed).</li>
+</ul>
+<h2 id="5-scene-d3-and-layout">5. Scene (D3) and layout</h2>
+<ul>
+<li>One <code>&lt;svg&gt;</code> with a <code>viewBox</code> in normalised units, resized with a <code>ResizeObserver</code>. No zooming needed (at most 15 nodes).</li>
+<li>D3 data joins keyed by node id, edge key <code>min-max</code>, actor id. The view re-renders from state, then animates the events of the last action.</li>
+<li>Layout: <code>d3-force</code> (link, many-body, centre, collide) runs once per match until settled, then nodes are pinned (<code>fx</code>, <code>fy</code>) so the board stays still while players think. After a link change, release the pins briefly with low alpha so the graph relaxes, then pin again. Initial positions come from the seed so the same seed looks the same.</li>
+<li>Visual language (to be tuned in M3):
+<ul>
+<li>Nodes: black disc, large white index number.</li>
+<li>Background: orange.</li>
+<li>Capacity: per node, a ring of <code>degree</code> slots for white grey resources, filled like a donut diagram. A full ring means captured. Owner gets a coloured outline.</li>
+<li>Victory nodes: pulsate when it’s the owner’s turn. Have a halo in the player color. The victory points don’t show on the graph but are visible in the UI.</li>
+<li>Edges: thin black lines. Links between ring neighbours drawn thicker, since they are what makes victory nodes.</li>
+<li>Actors: nodes with the actor on change their colour to the one of the player, in the node centre, indices are negative to the actor color to stay readable. Actor nodes are squares instead of discs. This make the capacity depiction also square.</li>
+<li>Selection hints: legal targets glow, ring successor and predecessor of the chosen node <code>B</code> get small <code>+1</code> and <code>-1</code> chips (wrapping at the maximum index is the confusing part, so show it). Ring links are drawn as non-detachable, so they are never highlighted as a link to remove.</li>
+</ul>
+</li>
+<li>Hit targets: every interactive element has an invisible circle of at least 44 px diameter. Pointer events only (<code>pointerup</code>), no mouse or touch duplicates. <code>touch-action: manipulation</code> on the board.</li>
+<li>Animation: a queue plays events in order (token drops, link slides, pawn walks, waste puffs). Input is locked while it plays. Durations short (about 250 ms), a “skip animations” toggle, and <code>prefers-reduced-motion</code> respected.</li>
+</ul>
+<h2 id="6-ui-and-controller">6. UI and controller</h2>
+<p>Screen layout (portrait): top bar (turn, menu), two player panels (victory points, tokens on board, waste pile, caught actors), the board filling the remaining height, a hint line, and an action bar with large buttons. Landscape: panels move to the sides. Use <code>100dvh</code>, safe-area insets, <code>overscroll-behavior: none</code>, minimum 14 px text.</p>
+<p>The controller is a small state machine that holds <strong>UI-only</strong> state (selected actor, half-built link change, highlights). Game state never contains it.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Player sees</th>
+<th>Taps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup</td>
+<td>highlighted legal nodes, “place actor 1 of 2”. If no legal node is left, a <em>Rebuild graph</em> button</td>
+<td>node, places actor and token</td>
+</tr>
+<tr>
+<td>Spend</td>
+<td>buttons: <em>Change a link (pay 1 token)</em> and <em>Skip</em>. If waste exists: a notice that one waste token was recycled, then <em>Continue</em></td>
+<td>button, then node to chose which resource to pay</td>
+</tr>
+<tr>
+<td>Link flow</td>
+<td>1. origin actor <code>A</code>, 2. link <code>(A,B)</code> to detach, i.e. tap neighbour <code>B</code> (ring links excluded), 3. ring neighbour <code>S</code> of <code>B</code> to connect <code>B</code> to, 4. token to pay from (skipped when only one choice), 5. preview with opponent tokens removed on <code>B</code> and <code>S</code> and the excess wasted on <code>A</code>, <em>Confirm</em> or <em>Cancel</em></td>
+<td>actor, neighbour <code>B</code>, ring chip <code>S</code>, node, confirm</td>
+</tr>
+<tr>
+<td>Move</td>
+<td>actors with legal steps highlighted</td>
+<td>actor, then neighbour. <em>Done</em> ends movement. An opponent actor is only highlighted as a target when the catch is legal (strictly ahead). A catch asks for confirmation, since it ends the match</td>
+</tr>
+<tr>
+<td>Resource</td>
+<td>forced placement animates, hand-over banner</td>
+<td>none (or nodes, in a variation)</td>
+</tr>
+</tbody>
+</table>
+<p>Other UI:</p>
+<ul>
+<li>Menu: new match (nodes fixed or random, extra links fixed or random, seed), resume, rules overlay, settings (animations, haptics, colour-blind palette).</li>
+<li>Undo: one step back inside the current turn, by popping the store history. Available between actions, not after the turn has passed over.</li>
+<li>Match end: the catcher is announced as winner, with final victory points per player and per victory node. Buttons: <em>New match</em> (new graph, random starter) and menu.</li>
+</ul>
+<h2 id="7-persistence-errors-testing">7. Persistence, errors, testing</h2>
+<ul>
+<li>Autosave the state and settings to <code>localStorage</code> after every action. Offer <em>Resume</em> on load. A <code>version</code> field guards against loading old saves into a changed schema.</li>
+<li>The state plus the action log reproduces any game, which also gives a bug-report export (copy JSON).</li>
+<li>Engine errors are values or typed exceptions. The UI shows a toast and keeps the state unchanged. A rejected action is a UI bug, not a player mistake.</li>
+</ul>
+<p>Tests (<code>node --test</code>, no dependencies):</p>
+<ol>
+<li><strong>Rule table tests.</strong> One test per sentence of <a class="wikilink" href="/development/graph/rules/">Rules</a> (see the traceability table below).</li>
+<li><strong>Generator tests.</strong> Thousands of seeds: connected, simple, no ring-consecutive edge, edge count in range, a legal setup exists.</li>
+<li><strong>Fuzzer.</strong> Random legal play until the game ends or a turn cap, many seeds. After every action assert invariants: graph connected and simple, degree at least 1, tokens per player per node at most the degree, owner consistent with tokens, victory points equal the selector, no actor on a node with an own actor, and a token ledger per player balanced (tokens placed minus tokens removed equals tokens on the board plus waste). A catch is only ever applied when the catcher is strictly ahead. Waste attribution: every <code>TOKEN_WASTED</code> event carries <code>cause</code> (<code>link-excess</code> or <code>placement-full</code> or <code>placement-opponent-owned</code>), and the fuzzer asserts it only ever raises the pile of the player whose turn it is. It also counts how often waste was unavoidable (every movement option would have wasted too), which should be rare.</li>
+<li><strong>Replay test.</strong> Saved action log reproduces the final state exactly.</li>
+<li><strong>UI smoke tests</strong> by hand on real devices (iOS Safari, Android Chrome, desktop) per milestone. No browser automation in the first pass.</li>
+</ol>
+<p>Traceability (rule text to module), extend while building:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Network setup (9-15 nodes, links n+0..2, no ring links, connected)</td>
+<td><code>generator.js</code></td>
+</tr>
+<tr>
+<td>Actor setup (degree 2, adjacent second actor)</td>
+<td><code>queries.js</code> <code>setupPlacements</code> hook</td>
+</tr>
+<tr>
+<td>Captured, occupied, owner, waste</td>
+<td><code>state.js</code>, <code>reducer.js</code></td>
+</tr>
+<tr>
+<td>Victory nodes and points</td>
+<td><code>state.js</code> selectors, <code>isVictoryNode</code>, <code>nodeScore</code> hooks</td>
+</tr>
+<tr>
+<td>Phase 1 spend and recycle</td>
+<td><code>reducer.js</code>, <code>LINK_CHANGE</code>, forced recycle</td>
+</tr>
+<tr>
+<td>Phase 2 link change and its prohibitions</td>
+<td><code>queries.js</code> <code>legalLinkChanges</code>, <code>graph.js</code></td>
+</tr>
+<tr>
+<td>Phase 3 movement and catching</td>
+<td><code>queries.js</code> <code>moveTargets</code>, <code>onCatch</code></td>
+</tr>
+<tr>
+<td>Phase 4 resource placement and waste</td>
+<td><code>resourcePlan</code> hook, <code>reducer.js</code></td>
+</tr>
+<tr>
+<td>Ending the game (catch only when ahead)</td>
+<td><code>canCatch</code>, <code>isGameOver</code></td>
+</tr>
+<tr>
+<td>Match (single game, random starter, catcher wins)</td>
+<td><code>match.js</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-rule-decisions">8. Rule decisions</h2>
+<p>The gaps found in the first reading of <a class="wikilink" href="/development/graph/rules/">Rules</a> are all settled. The important ones are written back into <a class="wikilink" href="/development/graph/rules/">Rules</a>. Each decision is a ruleset parameter or hook, so changing it later is cheap.</p>
+<ol>
+<li><strong>Who starts.</strong> Random, drawn from the match seed.</li>
+<li><strong>Actors sharing a node.</strong> Never in setup. In movement an own actor blocks the step. An opponent actor can be caught, but only when the mover is strictly ahead in victory points.</li>
+<li><strong>Moving both actors.</strong> Sequential. The second actor may step onto the node the first just left.</li>
+<li><strong>Connectivity test.</strong> Judged on the graph after the whole change (remove <code>(A,B)</code>, add <code>(B,S)</code>). Example: if <code>(A,B)</code> is the only link between two halves, removing it alone would split the graph. If <code>S</code> lies in the half of <code>A</code>, the new link <code>(B,S)</code> joins the halves again, so the change is legal. It is illegal only when the graph is still split after the change.</li>
+<li><strong>Excess tokens on <code>A</code>.</strong> The mover’s excess goes to the mover’s waste pile, opponent excess on <code>A</code> is removed without waste. This keeps waste self-induced (see 4.4).</li>
+<li><strong>Ownership after loss.</strong> Cleared, handed to the opponent if they are fully captured.</li>
+<li><strong>Which token is paid.</strong> The player chooses, any own token on the board, including one on a victory node (this can cost points).</li>
+<li><strong>Waste recycling.</strong> Automatic at turn start, one per turn, link change skipped that turn.</li>
+<li><strong>Catching.</strong> Only legal when strictly ahead in victory points. It ends the match at once, the catcher wins, and the rest of the turn is skipped.</li>
+<li><strong>Endless evasion.</strong> Accepted. No turn cap.</li>
+<li><strong>Stash.</strong> A metaphor only. Tokens are created when placed and vanish when spent, returned or recycled. Only the waste pile is a counter.</li>
+<li><strong>Victory node points.</strong> Only the owner’s tokens count. Opponent tokens may co-exist on the node and score nothing.</li>
+<li><strong>Match scoring.</strong> None. Single matches only, no cumulative victory points. The catcher wins, so draws cannot happen.</li>
+<li><strong>Setup dead ends.</strong> Degree 1 nodes are fine. Generator pre-check, plus <em>Rebuild graph</em> as fallback if setup still gets stuck.</li>
+</ol>
+<h2 id="9-milestones">9. Milestones</h2>
+<p>Each milestone ends with something runnable and checked.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Milestone</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0</td>
+<td>Scaffold</td>
+<td>folder, <code>index.html</code>, vendored D3, <code>package.json</code>, empty test runs. Decisions of section 10 settled</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>Graph core</td>
+<td><code>graph.js</code>, <code>rng.js</code>, <code>generator.js</code> with generator tests passing</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Rules engine</td>
+<td>state, queries, reducer, regular ruleset, match logic. Rule table tests and fuzzer green. A throw-away Node script plays a random game to the end</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Static board</td>
+<td><code>scene.js</code>, <code>layout.js</code>, <code>glyphs.js</code> render any state, including fixtures for edge cases (captured, victory, waste, ring wrap). No interaction</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Playable hot-seat</td>
+<td>controller and HUD for all phases, setup to catch, one match on a phone. Debug panel showing the raw state</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>Complete game feel</td>
+<td>animations from events, undo, persistence and resume, new-match flow, rules overlay, settings</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>Hardening</td>
+<td>device pass on iOS and Android, accessibility (labels, contrast, reduced motion), performance, fixes from real playtests</td>
+</tr>
+<tr>
+<td>M7 (later)</td>
+<td>Variations</td>
+<td>each variation as a ruleset override plus its tests. Menu entry per ruleset</td>
+</tr>
+<tr>
+<td>M8 (later)</td>
+<td>Extras</td>
+<td>AI opponent on top of <code>legal*</code> queries, optional PWA (manifest and service worker) for offline install</td>
+</tr>
+</tbody>
+</table>
+<p>Rough order of risk: the link-change flow in M4 (most interaction steps) and the ownership edge cases in 4.4. Settle those early.</p>
+<h2 id="10-decisions-needed-before-m0">10. Decisions needed before M0</h2>
+<ol>
+<li><strong>Code location.</strong> Proposal: <code>Graph/app°/</code> inside the vault (hidden from the website, versioned with the rules). Alternative: separate repository, or into the website’s Astro project (<code>public/</code>) to publish a playable version later.</li>
+<li><strong>Delivery.</strong> Native ES modules need a static server (not <code>file://</code>). Proposal: accept that, use any static server for development. Alternative: add an esbuild step later that outputs one <code>index.html</code> which runs from <code>file://</code>.</li>
+<li><strong>Language.</strong> Proposal: plain JavaScript with JSDoc types. Alternative: TypeScript, which needs a compile step.</li>
+<li><strong>Visual identity.</strong> Palette and node look. Can wait until M3, but colour-blind safety is a constraint from the start.</li>
+</ol>
+</div><footer class="note-links"><section><h2>Links to</h2><ul><li><a href="/development/graph/rules/">Rules</a> <span class="muted">Game Development</span></li></ul></section></footer></article></div></div></div><script>(function(){const id = "development";
+
+  // Restore the saved width before first paint.
+  const saved = localStorage.getItem(`split:${id}`);
+  if (saved) document.querySelector(`[data-split="${id}"]`)?.style.setProperty("--split-left", saved);
+})();</script><script type="module">var e=160,t=320;function n(e){let t=0;for(let n of e.querySelectorAll(`.tablist`)){if(!n.getClientRects().length||!n.lastElementChild)continue;let r=[...n.children].map(e=>e.getBoundingClientRect().right),i=getComputedStyle(n),a=Math.max(...r)-n.getBoundingClientRect().left;a+=parseFloat(i.paddingRight)+parseFloat(i.borderRightWidth);for(let t=n.parentElement;t&&t!==e.parentElement;t=t.parentElement){let e=getComputedStyle(t);a+=parseFloat(e.paddingLeft)+parseFloat(e.paddingRight),a+=parseFloat(e.borderLeftWidth)+parseFloat(e.borderRightWidth)}t=Math.max(t,a)}return Math.ceil(t)}for(let r of document.querySelectorAll(`[data-split]`)){let i=r.querySelector(`.split-handle`),a=r.querySelector(`.split-left`),o=r.querySelector(`.split-right`),s=`split:${r.dataset.split}`,c=r.style.getPropertyValue(`--split-left`),l=e,u=t,d=()=>{l=Math.max(e,n(a)),u=Math.max(t,n(o)),r.style.setProperty(`--split-left-min`,`${l}px`),r.style.setProperty(`--split-right-min`,`${u}px`)};d(),document.fonts?.ready.then(d),new ResizeObserver(d).observe(r);let f=e=>{let t=r.clientWidth-i.offsetWidth-u,n=`${Math.round(Math.max(Math.min(e,t),l))}px`;r.style.setProperty(`--split-left`,n),localStorage.setItem(s,n),d()};i.addEventListener(`pointerdown`,e=>{e.preventDefault(),i.setPointerCapture(e.pointerId),r.classList.add(`is-dragging`);let t=e.clientX,n=a.getBoundingClientRect().width,o=e=>f(n+e.clientX-t),s=()=>{r.classList.remove(`is-dragging`),i.removeEventListener(`pointermove`,o),i.removeEventListener(`pointerup`,s)};i.addEventListener(`pointermove`,o),i.addEventListener(`pointerup`,s)}),i.addEventListener(`keydown`,e=>{(e.key===`ArrowLeft`||e.key===`ArrowRight`)&&(e.preventDefault(),f(a.getBoundingClientRect().width+(e.key===`ArrowLeft`?-32:32)))}),i.addEventListener(`dblclick`,()=>{localStorage.removeItem(s),r.style.setProperty(`--split-left`,c)})}</script></main><footer class="site-footer" id="site-footer"><div class="frame"><div class="site-footer-inner"><button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" id="theme-switch"><span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"></path></svg></span></span></button><a class="footer-link" href="/legal/">Legal</a></div></div></footer><script>
+      // The sticky sidebar ends above the footer bar: it reads the bar's real height.
+      {
+        const footer = document.getElementById("site-footer");
+        const set = () => document.documentElement.style.setProperty("--footer-height", `${footer.offsetHeight}px`);
+        set();
+        new ResizeObserver(set).observe(footer);
+      }
+    </script><script>
+      // Dark mode switch in the footer: on = dark. Its look follows data-theme (CSS); the choice is kept.
+      {
+        const toggle = document.getElementById("theme-switch");
+        const sync = () => toggle.setAttribute("aria-checked", String(document.documentElement.dataset.theme === "dark"));
+        sync();
+        toggle.addEventListener("click", () => {
+          const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem("theme", next);
+          sync();
+        });
+      }
+    </script></body></html>
